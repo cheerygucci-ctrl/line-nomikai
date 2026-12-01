@@ -4,42 +4,93 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#1f2a44">
+<meta name="theme-color" content="#FFE7B0">
 <title>アップデート中｜Phoenix</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
-  :root { --bg: #1f2a44; --card: #ffffff; --ink: #1f2a44; --sub: #5b6478; --beer: #f2a51a; --fire: #e8552d; }
+  :root { --ink: #3A2410; --sub: #7A5A3A; --beer: #F6B93B; --fire: #E8552D; --pink: #FF8FB1; --sky: #7CC4F2; --mint: #7FD3A8; }
   * { box-sizing: border-box; }
   html, body { margin: 0; min-height: 100%; }
   body {
-    min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 24px 16px;
-    background: radial-gradient(120% 80% at 50% 0%, #2d3b5e 0%, var(--bg) 60%);
-    font-family: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif; color: var(--ink);
+    min-height: 100vh; min-height: 100dvh; overflow-x: hidden;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: calc(20px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
+    background: linear-gradient(170deg, #FFF6DE 0%, #FFE2B8 45%, #FFC9C2 100%);
+    font-family: "Zen Maru Gothic", "Hiragino Maru Gothic ProN", "Hiragino Sans", sans-serif; color: var(--ink); text-align: center;
   }
-  .card { width: 100%; max-width: 420px; background: var(--card); border-radius: 24px; padding: 32px 24px 28px; text-align: center; box-shadow: 0 18px 40px rgba(0,0,0,.25); }
-  .icon { font-size: 56px; line-height: 1; margin-bottom: 12px; }
-  h1 { font-size: 22px; font-weight: 900; margin: 0 0 12px; }
-  p { margin: 0 0 10px; line-height: 1.8; color: var(--sub); font-size: 15px; }
-  .brand { font-weight: 900; letter-spacing: .08em; color: var(--fire); font-size: 13px; margin-bottom: 18px; }
-  a.btn { display: inline-block; margin-top: 14px; padding: 14px 22px; border-radius: 999px; background: var(--beer); color: var(--ink); font-weight: 900; text-decoration: none; font-size: 16px; }
-  a.btn:focus-visible { outline: 3px solid var(--fire); outline-offset: 3px; }
-  .loading { display: none; }
-  body.forwarding .card { display: none; }
-  body.forwarding .loading { display: block; color: #fff; font-weight: 700; }
+  /* 背景：ふわふわ上がる泡と、ゆっくり回る光 */
+  .sun { position: fixed; top: -30vmax; left: 50%; width: 80vmax; height: 80vmax; transform: translateX(-50%); z-index: 0; pointer-events: none;
+    background: repeating-conic-gradient(from 0deg, rgba(255,255,255,.45) 0 10deg, transparent 10deg 20deg); border-radius: 50%; animation: spin 40s linear infinite; opacity: .6; }
+  .bubbles { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+  .bubbles i { position: absolute; bottom: -40px; left: var(--x); width: var(--s); height: var(--s); border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #fff, var(--c) 70%); opacity: .75; animation: rise var(--d) linear var(--delay) infinite; }
+  .wrap { position: relative; z-index: 1; width: 100%; max-width: 420px; display: flex; flex-direction: column; align-items: center; }
+  .brand { font-weight: 900; letter-spacing: .14em; color: var(--fire); font-size: 13px; margin-bottom: 6px; }
+  .stage { position: relative; width: 190px; height: 200px; margin: 4px 0 2px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .stage .nomy { width: 100%; height: 100%; animation: hop 1.6s ease-in-out infinite; transform-origin: 50% 100%; filter: drop-shadow(0 10px 0 rgba(58,36,16,.12)); }
+  .tool { position: absolute; font-size: 38px; animation: swing 1.2s ease-in-out infinite; transform-origin: 20% 80%; }
+  .tool.t1 { right: -8px; top: 70px; }
+  .tool.t2 { left: -6px; top: 26px; font-size: 30px; animation: twinkle 1.8s ease-in-out infinite; }
+  .tool.t3 { left: 4px; bottom: 10px; font-size: 26px; animation: twinkle 2.2s ease-in-out .6s infinite; }
+  .shadow { width: 120px; height: 14px; border-radius: 50%; background: rgba(58,36,16,.12); margin: -6px auto 10px; animation: shadow 1.6s ease-in-out infinite; }
+  .badge { display: inline-block; background: var(--fire); color: #fff; font-weight: 900; font-size: 13px; border-radius: 999px; padding: 4px 14px; box-shadow: 0 3px 0 #B53A17; animation: pulse 2s ease-in-out infinite; }
+  h1 { font-size: clamp(24px, 7vw, 30px); font-weight: 900; line-height: 1.35; margin: 12px 0 8px; }
+  h1 .hl { background: linear-gradient(transparent 60%, rgba(246,185,59,.6) 60%); }
+  .card { width: 100%; background: rgba(255,255,255,.82); backdrop-filter: blur(6px); border-radius: 24px; padding: 18px 18px 16px; box-shadow: 0 10px 30px rgba(232,85,45,.15); margin-top: 6px; }
+  .card p { margin: 0 0 8px; line-height: 1.8; color: var(--sub); font-size: 15px; font-weight: 700; }
+  .card p:last-child { margin-bottom: 0; }
+  .progress { margin: 14px 0 4px; height: 14px; border-radius: 999px; background: #FFE9C7; overflow: hidden; box-shadow: inset 0 2px 0 rgba(0,0,0,.06); }
+  .progress i { display: block; height: 100%; width: 72%; border-radius: 999px; background: repeating-linear-gradient(-45deg, var(--beer) 0 12px, #FFD16E 12px 24px); background-size: 34px 34px; animation: stripes 1s linear infinite, fill 3s ease-in-out infinite alternate; }
+  .plabel { font-size: 12px; font-weight: 900; color: var(--fire); }
+  .say { min-height: 1.6em; margin: 12px 0 0; font-weight: 900; color: var(--ink); }
+  a.btn { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; padding: 15px 28px; border-radius: 999px; background: linear-gradient(160deg, #FFE7A3, var(--beer)); color: var(--ink); font-weight: 900; font-size: 17px; text-decoration: none; box-shadow: 0 6px 0 #B8820F; animation: bob 2.4s ease-in-out infinite; }
+  a.btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #B8820F; }
+  a.btn:focus-visible { outline: 3px solid var(--fire); outline-offset: 4px; }
+  .foot { margin-top: 18px; font-size: 12px; color: var(--sub); font-weight: 700; }
+  .loading { display: none; font-weight: 900; color: var(--sub); }
+  body.forwarding .wrap { display: none; }
+  body.forwarding .loading { display: block; position: relative; z-index: 1; }
+  @keyframes spin { to { transform: translateX(-50%) rotate(360deg); } }
+  @keyframes rise { 0% { transform: translateY(0) scale(.8); opacity: 0; } 10% { opacity: .75; } 100% { transform: translateY(-115vh) scale(1.1); opacity: 0; } }
+  @keyframes hop { 0%, 100% { transform: translateY(0) scale(1, 1); } 40% { transform: translateY(-16px) scale(.97, 1.03); } 55% { transform: translateY(-16px); } 80% { transform: translateY(0) scale(1.04, .96); } }
+  @keyframes shadow { 0%, 100% { transform: scale(1); opacity: 1; } 45% { transform: scale(.75); opacity: .6; } }
+  @keyframes swing { 0%, 100% { transform: rotate(-18deg); } 50% { transform: rotate(22deg); } }
+  @keyframes twinkle { 0%, 100% { transform: scale(.7) rotate(0); opacity: .5; } 50% { transform: scale(1.15) rotate(20deg); opacity: 1; } }
+  @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+  @keyframes stripes { to { background-position: 34px 0; } }
+  @keyframes fill { from { width: 58%; } to { width: 86%; } }
+  @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; } }
 </style>
 </head>
 <body>
+<div class="sun" aria-hidden="true"></div>
+<div class="bubbles" id="bubbles" aria-hidden="true"></div>
 <p class="loading" role="status">読み込み中…</p>
-<main class="card">
+<main class="wrap">
   <div class="brand">🔥 PHOENIX</div>
-  <div class="icon" aria-hidden="true">🔥</div>
-  <h1>PHOENIX NIGHT<br>ありがとうございました！</h1>
-  <p>来てくださったみなさん、本当にありがとうございました🥂</p>
-  <p>ただいまアップデートのため、ゲーム以外はお休み中です。<br>次回の開催日は、決まりしだいLINEでお知らせします！</p>
-  <p>ゲームはパワーアップしてお待ちしています🎮</p>
-  <a class="btn" href="https://liff.line.me/2012697224-lfwPcqYm/game.html">🎮 ゲームで遊ぶ</a>
+  <span class="badge">🛠️ ただいまパワーアップ中</span>
+  <div class="stage" id="stage" role="button" tabindex="0" aria-label="ノミィをタップ">
+    <div id="nomy"></div>
+    <span class="tool t1" aria-hidden="true">🔧</span>
+    <span class="tool t2" aria-hidden="true">✨</span>
+    <span class="tool t3" aria-hidden="true">⭐</span>
+  </div>
+  <div class="shadow" aria-hidden="true"></div>
+  <h1>PHOENIX NIGHT<br><span class="hl">ありがとうございました！</span></h1>
+  <div class="card">
+    <p>来てくださったみなさん、本当にありがとうございました🥂</p>
+    <p>次のイベントに向けてアップデート中のため、ゲーム以外のページはお休みしています。</p>
+    <p>次回の開催日は、決まりしだい<br>LINEでお知らせします！</p>
+    <div class="progress" aria-hidden="true"><i></i></div>
+    <div class="plabel">次回の準備、すすめています…</div>
+  </div>
+  <p class="say" id="say" aria-live="polite">ノミィもパワーアップ中！タップしてみてね</p>
+  <a class="btn" href="https://liff.line.me/2012697224-lfwPcqYm/game.html">🎮 パワーアップしたゲームで遊ぶ</a>
+  <p class="foot">新ゲーム「🍹ドリンクタワー」登場！</p>
 </main>
+<script src="nomy.js"></script>
 <script>
 // LINE からゲームを開いたとき（liff.state 付き）は、そのままゲームへ案内する
 (function () {
@@ -55,6 +106,40 @@
   };
   sc.onerror = function () { document.body.classList.remove('forwarding'); };
   document.head.appendChild(sc);
+})();
+
+// 背景の泡
+(function () {
+  var box = document.getElementById('bubbles');
+  var colors = ['#FFD45E', '#FF8FB1', '#7CC4F2', '#7FD3A8', '#FFFFFF'];
+  for (var i = 0; i < 18; i++) {
+    var b = document.createElement('i');
+    var s = 10 + Math.random() * 26;
+    b.style.cssText = '--x:' + (Math.random() * 100) + '%;--s:' + s + 'px;--c:' + colors[i % colors.length] +
+      ';--d:' + (7 + Math.random() * 8) + 's;--delay:' + (-Math.random() * 12) + 's';
+    box.appendChild(b);
+  }
+})();
+
+// ノミィ：表情がくるくる変わる。タップでジャンプ
+(function () {
+  if (!window.Nomy) return;
+  Nomy.installCSS();
+  var holder = document.getElementById('nomy');
+  holder.innerHTML = Nomy.svg({ id: 'mt', face: 'happy' });
+  var svg = holder.querySelector('svg');
+  var faces = ['happy', 'wink', 'sparkle', 'happy', 'wow'];
+  var lines = ['ノミィもパワーアップ中！', 'つぎの乾杯が待ちきれない！🍻', 'ゲームで練習しておいてね🎮', '新ゲーム、もう遊んだ？🍹', 'また会えるのを楽しみにしてるよ✨'];
+  var i = 0;
+  setInterval(function () { i = (i + 1) % faces.length; Nomy.setFace(svg, faces[i]); }, 2200);
+  var stage = document.getElementById('stage');
+  function poke() {
+    Nomy.play(svg, 'jump');
+    Nomy.setFace(svg, 'sparkle');
+    document.getElementById('say').textContent = lines[Math.floor(Math.random() * lines.length)];
+  }
+  stage.addEventListener('click', poke);
+  stage.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); poke(); } });
 })();
 </script>
 </body>
